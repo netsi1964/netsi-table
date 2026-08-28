@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "README.md",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/netsi-table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "NetsiTable",
+          "tagName": "netsi-table",
+          "description": "Progressively enhances a semantic HTML table with sorting, fuzzy filtering, pagination, sums, hover and copy actions.",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "sortable",
+              "description": "Enable 3-state sorting: ASC → DESC → NONE."
+            },
+            {
+              "name": "filter",
+              "description": "Enable instant fuzzy filtering."
+            },
+            {
+              "name": "sticky-header",
+              "description": "Keep the table header sticky while scrolling."
+            },
+            {
+              "name": "sticky-footer",
+              "description": "Keep the generated sum footer sticky while scrolling."
+            },
+            {
+              "name": "sum",
+              "description": "Configure generated numeric column sums.",
+              "type": {
+                "text": "none | auto | all"
+              }
+            },
+            {
+              "name": "sum-scope",
+              "description": "Sum the current page or all filtered rows.",
+              "type": {
+                "text": "page | filtered"
+              }
+            },
+            {
+              "name": "hover-row",
+              "description": "Highlight the hovered row."
+            },
+            {
+              "name": "hover-col",
+              "description": "Highlight the hovered column."
+            },
+            {
+              "name": "copy-csv",
+              "description": "Show the Copy CSV action."
+            },
+            {
+              "name": "copy-md",
+              "description": "Show the Copy Markdown action."
+            },
+            {
+              "name": "filter-placeholder",
+              "description": "Placeholder text for the filter field.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "lang",
+              "description": "Component UI language.",
+              "type": {
+                "text": "en | da | es | ch"
+              }
+            },
+            {
+              "name": "pagination",
+              "description": "Enable client-side pagination."
+            },
+            {
+              "name": "page-size",
+              "description": "Rows per page.",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "page-size-options",
+              "description": "Comma-separated values for the page-size selector.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "pagination-position",
+              "description": "Placement of pagination controls.",
+              "type": {
+                "text": "top | bottom | both"
+              }
+            },
+            {
+              "name": "pagination-info",
+              "description": "Show or hide row-range information.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "pagination-first-last",
+              "description": "Show or hide first/last buttons.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "pagination-page-size-select",
+              "description": "Show or hide the page-size selector.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "pagination-window",
+              "description": "Maximum number of numbered page buttons.",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "netsi-table-change",
+              "type": {
+                "text": "CustomEvent<NetsiTableChangeDetail>"
+              },
+              "description": "Emitted when sorting, filtering or pagination changes."
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "configure",
+              "description": "Apply multiple options from JavaScript."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "description": "Re-read the table and update the enhancement UI."
+            },
+            {
+              "kind": "method",
+              "name": "setFilter",
+              "description": "Set the fuzzy filter query."
+            },
+            {
+              "kind": "method",
+              "name": "clearFilter",
+              "description": "Clear the filter query."
+            },
+            {
+              "kind": "method",
+              "name": "sortBy",
+              "description": "Sort a column programmatically."
+            },
+            {
+              "kind": "method",
+              "name": "resetSort",
+              "description": "Restore original row order."
+            },
+            {
+              "kind": "method",
+              "name": "setPage",
+              "description": "Navigate to a page."
+            },
+            {
+              "kind": "method",
+              "name": "copyCSV",
+              "description": "Copy currently visible rows as CSV."
+            },
+            {
+              "kind": "method",
+              "name": "copyMarkdown",
+              "description": "Copy currently visible rows as a Markdown table."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NetsiTable",
+          "declaration": {
+            "name": "NetsiTable",
+            "module": "src/netsi-table.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineNetsiTable",
+          "declaration": {
+            "name": "defineNetsiTable",
+            "module": "src/netsi-table.js"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@netsi/table",
+  "version": "0.1.0",
+  "exports": "./src/netsi-table.js",
+  "publish": {
+    "include": [
+      "src/netsi-table.js",
+      "src/netsi-table.d.ts",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

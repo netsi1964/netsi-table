@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>netsi-table — playground</title>
+
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1d2430;
+      background: #f5f7fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px;
+    }
+
+    button, input, select { font: inherit; }
+
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #dde3ea;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.05);
+      overflow: hidden;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid #e6ebf0;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .lang-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-picker select,
+    .control-row select,
+    .control-row input[type="text"],
+    .control-row input[type="number"] {
+      padding: 7px 10px;
+      border: 1px solid #cfd7df;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e6ebf0;
+      background: #fbfcfd;
+    }
+
+    .tabs button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 13px 18px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: inherit;
+    }
+
+    .tabs button[aria-selected="true"] {
+      font-weight: 650;
+      border-bottom-color: currentColor;
+      background: white;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-panel.active { display: block; }
+
+    .lead {
+      max-width: 820px;
+      margin-top: 0;
+      line-height: 1.55;
+    }
+
+    .playground {
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      margin: 20px 0 30px;
+    }
+
+    .playground-controls {
+      border: 1px solid #e1e7ed;
+      border-radius: 10px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    .control-section {
+      padding: 15px 16px;
+      border-bottom: 1px solid #e6ebf0;
+    }
+
+    .control-section:last-child { border-bottom: 0; }
+
+    .control-section h3,
+    .playground-preview h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .control-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 34px;
+    }
+
+    .control-row label { cursor: pointer; }
+
+    .control-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .control-row select,
+    .control-row input[type="text"],
+    .control-row input[type="number"] {
+      width: 138px;
+      min-width: 0;
+    }
+
+    .config-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .config-actions button {
+      border: 1px solid #cfd7df;
+      border-radius: 7px;
+      background: white;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .config-state {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 7px;
+      background: #f1f4f7;
+      font: .8rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .playground-preview {
+      min-width: 0;
+    }
+
+    .playground-preview-frame {
+      border: 1px solid #e1e7ed;
+      border-radius: 10px;
+      padding: 14px;
+      background: white;
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .config-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .config-table th,
+    .config-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6ebf0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .config-table th { background: #f8fafc; }
+
+    pre {
+      overflow: auto;
+      padding: 16px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 10px;
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid #d8e1ea;
+      border-radius: 9px;
+      background: #f8fafc;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 800px) {
+      body { padding: 12px; }
+
+      .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .playground { grid-template-columns: 1fr; }
+
+      .control-row select,
+      .control-row input[type="text"],
+      .control-row input[type="number"] {
+        width: min(50%, 180px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="page">
+  <header class="page-header">
+    <h1>&lt;netsi-table&gt;</h1>
+
+    <label class="lang-picker">
+      <span data-i18n="language">Language</span>
+      <select id="language-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="da">Dansk</option>
+        <option value="es">Español</option>
+        <option value="ch">中文</option>
+      </select>
+    </label>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="example" data-i18n="tabExample">Example</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="tabConfig">Config</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="about" data-i18n="tabAbout">About</button>
+  </nav>
+
+  <section class="tab-panel active" id="tab-example" role="tabpanel">
+    <p class="lead" data-i18n="exampleLead">
+      A dependency-free Custom Element that enhances a normal HTML table with three-state sorting, fuzzy filtering, sums, pagination, row/column hover and copy as CSV or Markdown.
+    </p>
+
+    <netsi-table
+      id="demo-table"
+      sortable
+      filter
+      sticky-header
+      sticky-footer
+      sum="auto"
+      sum-scope="page"
+      hover-row
+      hover-col
+      copy-csv
+      copy-md
+      pagination
+      page-size="5"
+      page-size-options="3,5,10,25"
+      pagination-position="bottom"
+      pagination-info="true"
+      pagination-first-last="true"
+      pagination-page-size-select="true"
+      pagination-window="5"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="name">Name</th>
+            <th data-i18n="city">City</th>
+            <th data-type="number" data-i18n="age">Age</th>
+            <th data-type="number" data-i18n="amount">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Sten</td><td>Viborg</td><td>61</td><td>12450.50</td></tr>
+          <tr><td>Anita</td><td>Barcelona</td><td>21</td><td>8200</td></tr>
+          <tr><td>Lars</td><td>Aarhus</td><td>59</td><td>15100</td></tr>
+          <tr><td>María</td><td>Madrid</td><td>34</td><td>9750.25</td></tr>
+          <tr><td>Wei</td><td>Shanghai</td><td>42</td><td>18300</td></tr>
+          <tr><td>Lucía</td><td>Valencia</td><td>28</td><td>11120</td></tr>
+          <tr><td>Oliver</td><td>London</td><td>46</td><td>16750</td></tr>
+          <tr><td>Sofia</td><td>Sevilla</td><td>31</td><td>10300</td></tr>
+          <tr><td>Noah</td><td>Oslo</td><td>38</td><td>14250</td></tr>
+          <tr><td>Emma</td><td>Copenhagen</td><td>27</td><td>13300</td></tr>
+          <tr><td>Mateo</td><td>Málaga</td><td>53</td><td>20150</td></tr>
+          <tr><td>Freja</td><td>Odense</td><td>44</td><td>17680</td></tr>
+          <tr><td>Lucas</td><td>Lisbon</td><td>36</td><td>11990</td></tr>
+          <tr><td>Clara</td><td>Berlin</td><td>49</td><td>15840</td></tr>
+          <tr><td>Jonas</td><td>Aalborg</td><td>33</td><td>9050</td></tr>
+        </tbody>
+      </table>
+    </netsi-table>
+  </section>
+
+  <section class="tab-panel" id="tab-config" role="tabpanel">
+    <h2 data-i18n="configTitle">Configuration playground</h2>
+    <p class="lead" data-i18n="configIntro">Change the options and see the table update immediately.</p>
+
+    <div class="playground">
+      <aside class="playground-controls">
+
+        <div class="control-section">
+          <h3 data-i18n="featuresTitle">Features</h3>
+          <div class="control-list">
+            <div class="control-row">
+              <label for="cfg-sortable" data-i18n="cfgLabelSortable">Sorting</label>
+              <input id="cfg-sortable" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-filter" data-i18n="cfgLabelFilter">Filter</label>
+              <input id="cfg-filter" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-sticky-header" data-i18n="cfgLabelStickyHeader">Sticky header</label>
+              <input id="cfg-sticky-header" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-sticky-footer" data-i18n="cfgLabelStickyFooter">Sticky footer</label>
+              <input id="cfg-sticky-footer" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-sum" data-i18n="cfgLabelSum">Sum</label>
+              <select id="cfg-sum">
+                <option value="none">none</option>
+                <option value="auto" selected>auto</option>
+                <option value="all">all</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="cfg-sum-scope" data-i18n="cfgLabelSumScope">Sum scope</label>
+              <select id="cfg-sum-scope">
+                <option value="page" data-i18n="scopePage">Visible page</option>
+                <option value="filtered" data-i18n="scopeFiltered">All filtered</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="cfg-hover-row" data-i18n="cfgLabelHoverRow">Row hover</label>
+              <input id="cfg-hover-row" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-hover-col" data-i18n="cfgLabelHoverCol">Column hover</label>
+              <input id="cfg-hover-col" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-copy-csv" data-i18n="cfgLabelCsv">Copy CSV</label>
+              <input id="cfg-copy-csv" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-copy-md" data-i18n="cfgLabelMd">Copy Markdown</label>
+              <input id="cfg-copy-md" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-filter-placeholder" data-i18n="cfgLabelPlaceholder">Filter text</label>
+              <input id="cfg-filter-placeholder" type="text" value="Filter…">
+            </div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h3 data-i18n="paginationTitle">Pagination</h3>
+          <div class="control-list">
+            <div class="control-row">
+              <label for="cfg-pagination" data-i18n="cfgPagination">Enabled</label>
+              <input id="cfg-pagination" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-page-size" data-i18n="cfgPageSize">Page size</label>
+              <input id="cfg-page-size" type="number" min="1" max="500" value="5">
+            </div>
+            <div class="control-row">
+              <label for="cfg-page-size-options" data-i18n="cfgPageSizeOptions">Size options</label>
+              <input id="cfg-page-size-options" type="text" value="3,5,10,25">
+            </div>
+            <div class="control-row">
+              <label for="cfg-pagination-position" data-i18n="cfgPaginationPosition">Position</label>
+              <select id="cfg-pagination-position">
+                <option value="top" data-i18n="positionTop">Top</option>
+                <option value="bottom" selected data-i18n="positionBottom">Bottom</option>
+                <option value="both" data-i18n="positionBoth">Both</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="cfg-pagination-window" data-i18n="cfgPaginationWindow">Page buttons</label>
+              <input id="cfg-pagination-window" type="number" min="1" max="15" value="5">
+            </div>
+            <div class="control-row">
+              <label for="cfg-pagination-info" data-i18n="cfgPaginationInfo">Row info</label>
+              <input id="cfg-pagination-info" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-pagination-first-last" data-i18n="cfgPaginationFirstLast">First / last</label>
+              <input id="cfg-pagination-first-last" type="checkbox" checked>
+            </div>
+            <div class="control-row">
+              <label for="cfg-pagination-page-size-select" data-i18n="cfgPaginationSizeSelect">Size selector</label>
+              <input id="cfg-pagination-page-size-select" type="checkbox" checked>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="config-actions">
+            <button id="cfg-reset" type="button" data-i18n="cfgReset">Reset config</button>
+            <button id="cfg-clear-filter" type="button" data-i18n="cfgClearFilter">Clear filter</button>
+          </div>
+          <div id="config-state" class="config-state" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <div class="playground-preview">
+        <h3 data-i18n="playgroundPreview">Live preview</h3>
+
+        <div class="playground-preview-frame">
+          <netsi-table
+            id="config-demo-table"
+            sortable
+            filter
+            sticky-header
+            sticky-footer
+            sum="auto"
+            sum-scope="page"
+            hover-row
+            hover-col
+            copy-csv
+            copy-md
+            pagination
+            page-size="5"
+            page-size-options="3,5,10,25"
+            pagination-position="bottom"
+            pagination-info="true"
+            pagination-first-last="true"
+            pagination-page-size-select="true"
+            pagination-window="5"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="name">Name</th>
+                  <th data-i18n="city">City</th>
+                  <th data-type="number" data-i18n="age">Age</th>
+                  <th data-type="number" data-i18n="amount">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Sten</td><td>Viborg</td><td>61</td><td>12450.50</td></tr>
+                <tr><td>Anita</td><td>Barcelona</td><td>21</td><td>8200</td></tr>
+                <tr><td>Lars</td><td>Aarhus</td><td>59</td><td>15100</td></tr>
+                <tr><td>María</td><td>Madrid</td><td>34</td><td>9750.25</td></tr>
+                <tr><td>Wei</td><td>Shanghai</td><td>42</td><td>18300</td></tr>
+                <tr><td>Lucía</td><td>Valencia</td><td>28</td><td>11120</td></tr>
+                <tr><td>Oliver</td><td>London</td><td>46</td><td>16750</td></tr>
+                <tr><td>Sofia</td><td>Sevilla</td><td>31</td><td>10300</td></tr>
+                <tr><td>Noah</td><td>Oslo</td><td>38</td><td>14250</td></tr>
+                <tr><td>Emma</td><td>Copenhagen</td><td>27</td><td>13300</td></tr>
+                <tr><td>Mateo</td><td>Málaga</td><td>53</td><td>20150</td></tr>
+                <tr><td>Freja</td><td>Odense</td><td>44</td><td>17680</td></tr>
+                <tr><td>Lucas</td><td>Lisbon</td><td>36</td><td>11990</td></tr>
+                <tr><td>Clara</td><td>Berlin</td><td>49</td><td>15840</td></tr>
+                <tr><td>Jonas</td><td>Aalborg</td><td>33</td><td>9050</td></tr>
+              </tbody>
+            </table>
+          </netsi-table>
+        </div>
+      </div>
+    </div>
+
+    <h3 data-i18n="configReference">Attribute reference</h3>
+    <table class="config-table">
+      <thead>
+        <tr>
+          <th data-i18n="option">Option</th>
+          <th data-i18n="effect">Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>sortable</code></td><td data-i18n="docSortable">ASC → DESC → NONE with a live ↕ / ↑ / ↓ indicator.</td></tr>
+        <tr><td><code>filter</code></td><td data-i18n="docFilter">Instant fuzzy filtering.</td></tr>
+        <tr><td><code>sum="none|auto|all"</code></td><td data-i18n="docSum">Controls generated numeric sums.</td></tr>
+        <tr><td><code>sum-scope="page|filtered"</code></td><td data-i18n="docSumScope">Sum the visible page or all rows matching the filter.</td></tr>
+        <tr><td><code>pagination</code></td><td data-i18n="docPagination">Enables pagination.</td></tr>
+        <tr><td><code>page-size="10"</code></td><td data-i18n="docPageSize">Rows per page.</td></tr>
+        <tr><td><code>page-size-options="5,10,25"</code></td><td data-i18n="docPageSizes">Values offered by the page-size selector.</td></tr>
+        <tr><td><code>pagination-position="top|bottom|both"</code></td><td data-i18n="docPosition">Where pagination controls are rendered.</td></tr>
+        <tr><td><code>pagination-window="5"</code></td><td data-i18n="docWindow">Maximum number of numbered page buttons.</td></tr>
+        <tr><td><code>pagination-info="true|false"</code></td><td data-i18n="docInfo">Shows or hides the row range.</td></tr>
+        <tr><td><code>pagination-first-last="true|false"</code></td><td data-i18n="docFirstLast">Shows or hides first/last controls.</td></tr>
+        <tr><td><code>pagination-page-size-select="true|false"</code></td><td data-i18n="docSizeSelect">Shows or hides the page-size selector.</td></tr>
+        <tr><td><code>copy-csv / copy-md</code></td><td data-i18n="docCopy">Copies only the rows actually visible on the current page.</td></tr>
+        <tr><td><code>lang="en|da|es|ch"</code></td><td data-i18n="docLang">Component UI language. English is default.</td></tr>
+      </tbody>
+    </table>
+
+    <pre><code>&lt;netsi-table
+  sortable
+  filter
+  sticky-header
+  sticky-footer
+  sum="auto"
+  sum-scope="page"
+  hover-row
+  hover-col
+  copy-csv
+  copy-md
+  pagination
+  page-size="10"
+  page-size-options="5,10,25,50"
+  pagination-position="bottom"
+  pagination-info="true"
+  pagination-first-last="true"
+  pagination-page-size-select="true"
+  pagination-window="5"
+&gt;
+  &lt;table&gt;...&lt;/table&gt;
+&lt;/netsi-table&gt;</code></pre>
+  </section>
+
+  <section class="tab-panel" id="tab-about" role="tabpanel">
+    <h2 data-i18n="aboutTitle">About</h2>
+    <p class="lead" data-i18n="aboutText">
+      netsi-table keeps the original table as semantic HTML and progressively enhances it without dependencies.
+    </p>
+    <div class="notice" data-i18n="aboutCopy">
+      Copy CSV and Copy MD always use exactly the rows currently displayed. With pagination enabled that means the current page only. Filtering and pagination therefore both affect copied output.
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { NetsiTable } from "../src/netsi-table.js";
+
+/* -------------------------------------------------------
+   Demo page i18n
+------------------------------------------------------- */
+
+const PAGE_I18N = {
+  en: {
+    language: "Language",
+    tabExample: "Example",
+    tabConfig: "Config",
+    tabAbout: "About",
+    exampleLead: "A dependency-free Custom Element that enhances a normal HTML table with three-state sorting, fuzzy filtering, sums, pagination, row/column hover and copy as CSV or Markdown.",
+    configTitle: "Configuration playground",
+    configIntro: "Change the options and see the table update immediately.",
+    featuresTitle: "Features",
+    paginationTitle: "Pagination",
+    playgroundPreview: "Live preview",
+    cfgLabelSortable: "Sorting",
+    cfgLabelFilter: "Filter",
+    cfgLabelStickyHeader: "Sticky header",
+    cfgLabelStickyFooter: "Sticky footer",
+    cfgLabelSum: "Sum",
+    cfgLabelSumScope: "Sum scope",
+    scopePage: "Visible page",
+    scopeFiltered: "All filtered",
+    cfgLabelHoverRow: "Row hover",
+    cfgLabelHoverCol: "Column hover",
+    cfgLabelCsv: "Copy CSV",
+    cfgLabelMd: "Copy Markdown",
+    cfgLabelPlaceholder: "Filter text",
+    cfgPagination: "Enabled",
+    cfgPageSize: "Page size",
+    cfgPageSizeOptions: "Size options",
+    cfgPaginationPosition: "Position",
+    positionTop: "Top",
+    positionBottom: "Bottom",
+    positionBoth: "Both",
+    cfgPaginationWindow: "Page buttons",
+    cfgPaginationInfo: "Row info",
+    cfgPaginationFirstLast: "First / last",
+    cfgPaginationSizeSelect: "Size selector",
+    cfgReset: "Reset config",
+    cfgClearFilter: "Clear filter",
+    configReference: "Attribute reference",
+    option: "Option",
+    effect: "Effect",
+    docSortable: "ASC → DESC → NONE with a live ↕ / ↑ / ↓ indicator.",
+    docFilter: "Instant fuzzy filtering.",
+    docSum: "Controls generated numeric sums.",
+    docSumScope: "Sum the visible page or all rows matching the filter.",
+    docPagination: "Enables pagination.",
+    docPageSize: "Rows per page.",
+    docPageSizes: "Values offered by the page-size selector.",
+    docPosition: "Where pagination controls are rendered.",
+    docWindow: "Maximum number of numbered page buttons.",
+    docInfo: "Shows or hides the row range.",
+    docFirstLast: "Shows or hides first/last controls.",
+    docSizeSelect: "Shows or hides the page-size selector.",
+    docCopy: "Copies only the rows actually visible on the current page.",
+    docLang: "Component UI language. English is default.",
+    name: "Name",
+    city: "City",
+    age: "Age",
+    amount: "Amount",
+    aboutTitle: "About",
+    aboutText: "netsi-table keeps the original table as semantic HTML and progressively enhances it without dependencies.",
+    aboutCopy: "Copy CSV and Copy MD always use exactly the rows currently displayed. With pagination enabled that means the current page only. Filtering and pagination therefore both affect copied output."
+  },
+
+  da: {
+    language: "Sprog",
+    tabExample: "Eksempel",
+    tabConfig: "Konfiguration",
+    tabAbout: "Om",
+    exampleLead: "Et dependency-frit Custom Element der forbedrer en almindelig HTML-tabel med tre-trins sortering, fuzzy-filtrering, summering, paginering, række/kolonne-hover og kopiering som CSV eller Markdown.",
+    configTitle: "Konfigurations-playground",
+    configIntro: "Skift indstillingerne og se tabellen ændre sig med det samme.",
+    featuresTitle: "Funktioner",
+    paginationTitle: "Paginering",
+    playgroundPreview: "Live preview",
+    cfgLabelSortable: "Sortering",
+    cfgLabelFilter: "Filter",
+    cfgLabelStickyHeader: "Sticky header",
+    cfgLabelStickyFooter: "Sticky footer",
+    cfgLabelSum: "Summering",
+    cfgLabelSumScope: "Sumområde",
+    scopePage: "Synlig side",
+    scopeFiltered: "Alle filtrerede",
+    cfgLabelHoverRow: "Række-hover",
+    cfgLabelHoverCol: "Kolonne-hover",
+    cfgLabelCsv: "Kopiér CSV",
+    cfgLabelMd: "Kopiér Markdown",
+    cfgLabelPlaceholder: "Filtertekst",
+    cfgPagination: "Aktiveret",
+    cfgPageSize: "Rækker pr. side",
+    cfgPageSizeOptions: "Størrelsesvalg",
+    cfgPaginationPosition: "Placering",
+    positionTop: "Top",
+    positionBottom: "Bund",
+    positionBoth: "Begge",
+    cfgPaginationWindow: "Sideknapper",
+    cfgPaginationInfo: "Rækkeinfo",
+    cfgPaginationFirstLast: "Første / sidste",
+    cfgPaginationSizeSelect: "Størrelsesvælger",
+    cfgReset: "Nulstil config",
+    cfgClearFilter: "Ryd filter",
+    configReference: "Attribut-reference",
+    option: "Indstilling",
+    effect: "Effekt",
+    docSortable: "ASC → DESC → NONE med et live ↕ / ↑ / ↓ ikon.",
+    docFilter: "Instant fuzzy-filtrering.",
+    docSum: "Styrer de genererede summer for numeriske kolonner.",
+    docSumScope: "Summer enten den synlige side eller alle rækker der matcher filteret.",
+    docPagination: "Aktiverer paginering.",
+    docPageSize: "Antal rækker pr. side.",
+    docPageSizes: "Værdier i vælgeren for rækker pr. side.",
+    docPosition: "Hvor pagineringskontrollerne vises.",
+    docWindow: "Maksimalt antal nummererede sideknapper.",
+    docInfo: "Viser eller skjuler rækkeintervallet.",
+    docFirstLast: "Viser eller skjuler første/sidste-knapper.",
+    docSizeSelect: "Viser eller skjuler vælgeren for rækker pr. side.",
+    docCopy: "Kopierer kun de rækker, der faktisk vises på den aktuelle side.",
+    docLang: "Komponentens UI-sprog. Engelsk er standard.",
+    name: "Navn",
+    city: "By",
+    age: "Alder",
+    amount: "Beløb",
+    aboutTitle: "Om",
+    aboutText: "netsi-table bevarer den oprindelige tabel som semantisk HTML og forbedrer den progressivt uden dependencies.",
+    aboutCopy: "Kopiér CSV og Kopiér MD bruger altid præcis de rækker, der vises. Når paginering er slået til, betyder det kun den aktuelle side. Både filtrering og paginering påvirker derfor det kopierede output."
+  },
+
+  es: {
+    language: "Idioma",
+    tabExample: "Ejemplo",
+    tabConfig: "Configuración",
+    tabAbout: "Acerca de",
+    exampleLead: "Un Custom Element sin dependencias que mejora una tabla HTML normal con ordenación de tres estados, filtrado fuzzy, sumas, paginación, hover de fila/columna y copia como CSV o Markdown.",
+    configTitle: "Playground de configuración",
+    configIntro: "Cambia las opciones y observa la tabla actualizarse inmediatamente.",
+    featuresTitle: "Funciones",
+    paginationTitle: "Paginación",
+    playgroundPreview: "Vista previa en vivo",
+    cfgLabelSortable: "Ordenación",
+    cfgLabelFilter: "Filtro",
+    cfgLabelStickyHeader: "Encabezado fijo",
+    cfgLabelStickyFooter: "Pie fijo",
+    cfgLabelSum: "Suma",
+    cfgLabelSumScope: "Alcance de suma",
+    scopePage: "Página visible",
+    scopeFiltered: "Todas filtradas",
+    cfgLabelHoverRow: "Hover de fila",
+    cfgLabelHoverCol: "Hover de columna",
+    cfgLabelCsv: "Copiar CSV",
+    cfgLabelMd: "Copiar Markdown",
+    cfgLabelPlaceholder: "Texto del filtro",
+    cfgPagination: "Activada",
+    cfgPageSize: "Filas por página",
+    cfgPageSizeOptions: "Opciones de tamaño",
+    cfgPaginationPosition: "Posición",
+    positionTop: "Arriba",
+    positionBottom: "Abajo",
+    positionBoth: "Ambos",
+    cfgPaginationWindow: "Botones de página",
+    cfgPaginationInfo: "Info de filas",
+    cfgPaginationFirstLast: "Primera / última",
+    cfgPaginationSizeSelect: "Selector de tamaño",
+    cfgReset: "Restablecer config",
+    cfgClearFilter: "Limpiar filtro",
+    configReference: "Referencia de atributos",
+    option: "Opción",
+    effect: "Efecto",
+    docSortable: "ASC → DESC → NONE con indicador ↕ / ↑ / ↓ en vivo.",
+    docFilter: "Filtrado fuzzy instantáneo.",
+    docSum: "Controla las sumas numéricas generadas.",
+    docSumScope: "Suma la página visible o todas las filas filtradas.",
+    docPagination: "Activa la paginación.",
+    docPageSize: "Filas por página.",
+    docPageSizes: "Valores ofrecidos por el selector de tamaño.",
+    docPosition: "Dónde se muestran los controles de paginación.",
+    docWindow: "Número máximo de botones de página.",
+    docInfo: "Muestra u oculta el rango de filas.",
+    docFirstLast: "Muestra u oculta los controles de primera/última.",
+    docSizeSelect: "Muestra u oculta el selector de tamaño.",
+    docCopy: "Copia solo las filas visibles en la página actual.",
+    docLang: "Idioma de la interfaz del componente. Inglés por defecto.",
+    name: "Nombre",
+    city: "Ciudad",
+    age: "Edad",
+    amount: "Importe",
+    aboutTitle: "Acerca de",
+    aboutText: "netsi-table mantiene la tabla original como HTML semántico y la mejora progresivamente sin dependencias.",
+    aboutCopy: "Copiar CSV y Copiar MD siempre usan exactamente las filas mostradas. Con paginación activada significa solo la página actual. El filtro y la paginación afectan al contenido copiado."
+  },
+
+  ch: {
+    language: "语言",
+    tabExample: "示例",
+    tabConfig: "配置",
+    tabAbout: "关于",
+    exampleLead: "一个无依赖的 Custom Element，为普通 HTML 表格增加三态排序、模糊筛选、求和、分页、行列悬停以及 CSV/Markdown 复制功能。",
+    configTitle: "配置 Playground",
+    configIntro: "更改选项后可立即看到表格更新。",
+    featuresTitle: "功能",
+    paginationTitle: "分页",
+    playgroundPreview: "实时预览",
+    cfgLabelSortable: "排序",
+    cfgLabelFilter: "筛选",
+    cfgLabelStickyHeader: "固定表头",
+    cfgLabelStickyFooter: "固定表尾",
+    cfgLabelSum: "求和",
+    cfgLabelSumScope: "求和范围",
+    scopePage: "当前页",
+    scopeFiltered: "全部筛选结果",
+    cfgLabelHoverRow: "行悬停",
+    cfgLabelHoverCol: "列悬停",
+    cfgLabelCsv: "复制 CSV",
+    cfgLabelMd: "复制 Markdown",
+    cfgLabelPlaceholder: "筛选提示文字",
+    cfgPagination: "启用",
+    cfgPageSize: "每页行数",
+    cfgPageSizeOptions: "行数选项",
+    cfgPaginationPosition: "位置",
+    positionTop: "顶部",
+    positionBottom: "底部",
+    positionBoth: "上下",
+    cfgPaginationWindow: "页码按钮",
+    cfgPaginationInfo: "行信息",
+    cfgPaginationFirstLast: "首页 / 末页",
+    cfgPaginationSizeSelect: "行数选择器",
+    cfgReset: "重置配置",
+    cfgClearFilter: "清除筛选",
+    configReference: "属性参考",
+    option: "选项",
+    effect: "作用",
+    docSortable: "ASC → DESC → NONE，并实时显示 ↕ / ↑ / ↓。",
+    docFilter: "即时模糊筛选。",
+    docSum: "控制数值列的自动求和。",
+    docSumScope: "对当前页或全部筛选结果求和。",
+    docPagination: "启用分页。",
+    docPageSize: "每页行数。",
+    docPageSizes: "行数选择器中的可选值。",
+    docPosition: "分页控件显示的位置。",
+    docWindow: "最多显示的数字页码按钮数量。",
+    docInfo: "显示或隐藏行范围信息。",
+    docFirstLast: "显示或隐藏首页/末页按钮。",
+    docSizeSelect: "显示或隐藏每页行数选择器。",
+    docCopy: "只复制当前页实际可见的行。",
+    docLang: "组件界面语言。默认英语。",
+    name: "姓名",
+    city: "城市",
+    age: "年龄",
+    amount: "金额",
+    aboutTitle: "关于",
+    aboutText: "netsi-table 保留原始语义化 HTML 表格，并以无依赖方式逐步增强它。",
+    aboutCopy: "复制 CSV 和复制 MD 始终只使用当前实际显示的行。启用分页时仅复制当前页，因此筛选和分页都会影响复制内容。"
+  }
+};
+
+const languageSelect = document.getElementById("language-select");
+const demoTable = document.getElementById("demo-table");
+const configDemoTable = document.getElementById("config-demo-table");
+
+function setLanguage(lang) {
+  const selected = PAGE_I18N[lang] ? lang : "en";
+  const dict = PAGE_I18N[selected];
+
+  document.documentElement.lang = selected === "ch" ? "zh" : selected;
+  languageSelect.value = selected;
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+
+    if (key in dict) {
+      element.textContent = dict[key];
+    }
+  });
+
+  demoTable.setAttribute("lang", selected);
+  configDemoTable.setAttribute("lang", selected);
+
+  const placeholder = document.getElementById("cfg-filter-placeholder");
+  if (placeholder && !placeholder.matches(":focus")) {
+    placeholder.value = NetsiTable.messages[selected].filter;
+  }
+
+  applyPlaygroundConfig();
+}
+
+languageSelect.addEventListener("change", event => {
+  setLanguage(event.target.value);
+});
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(tab => {
+      tab.setAttribute("aria-selected", tab === button ? "true" : "false");
+    });
+
+    document.querySelectorAll(".tab-panel").forEach(panel => {
+      panel.classList.toggle(
+        "active",
+        panel.id === `tab-${button.dataset.tab}`
+      );
+    });
+  });
+});
+
+
+/* -------------------------------------------------------
+   Live configuration playground
+------------------------------------------------------- */
+
+const configControls = {
+  sortable: document.getElementById("cfg-sortable"),
+  filter: document.getElementById("cfg-filter"),
+  stickyHeader: document.getElementById("cfg-sticky-header"),
+  stickyFooter: document.getElementById("cfg-sticky-footer"),
+  sum: document.getElementById("cfg-sum"),
+  sumScope: document.getElementById("cfg-sum-scope"),
+  hoverRow: document.getElementById("cfg-hover-row"),
+  hoverCol: document.getElementById("cfg-hover-col"),
+  copyCsv: document.getElementById("cfg-copy-csv"),
+  copyMd: document.getElementById("cfg-copy-md"),
+  filterPlaceholder: document.getElementById("cfg-filter-placeholder"),
+  pagination: document.getElementById("cfg-pagination"),
+  pageSize: document.getElementById("cfg-page-size"),
+  pageSizeOptions: document.getElementById("cfg-page-size-options"),
+  paginationPosition: document.getElementById("cfg-pagination-position"),
+  paginationWindow: document.getElementById("cfg-pagination-window"),
+  paginationInfo: document.getElementById("cfg-pagination-info"),
+  paginationFirstLast: document.getElementById("cfg-pagination-first-last"),
+  paginationPageSizeSelect: document.getElementById("cfg-pagination-page-size-select")
+};
+
+const configState = document.getElementById("config-state");
+
+function clampNumber(input, fallback, min, max) {
+  const value = Number.parseInt(input.value, 10);
+  const normalized = Number.isFinite(value)
+    ? Math.max(min, Math.min(max, value))
+    : fallback;
+
+  input.value = String(normalized);
+  return normalized;
+}
+
+function normalizePageSizes(value) {
+  const numbers = String(value)
+    .split(",")
+    .map(item => Number.parseInt(item.trim(), 10))
+    .filter(item => Number.isFinite(item) && item > 0 && item <= 500);
+
+  return [...new Set(numbers)].sort((a, b) => a - b);
+}
+
+function applyPlaygroundConfig() {
+  if (!configDemoTable) return;
+
+  const pageSize = clampNumber(configControls.pageSize, 5, 1, 500);
+  const windowSize = clampNumber(configControls.paginationWindow, 5, 1, 15);
+
+  const pageSizes = normalizePageSizes(configControls.pageSizeOptions.value);
+  const normalizedPageSizes = pageSizes.length
+    ? pageSizes.join(",")
+    : "5,10,25,50";
+
+  configControls.pageSizeOptions.value = normalizedPageSizes;
+
+  configDemoTable.configure({
+    sortable: configControls.sortable.checked,
+    filter: configControls.filter.checked,
+    stickyHeader: configControls.stickyHeader.checked,
+    stickyFooter: configControls.stickyFooter.checked,
+    sum: configControls.sum.value,
+    sumScope: configControls.sumScope.value,
+    hoverRow: configControls.hoverRow.checked,
+    hoverCol: configControls.hoverCol.checked,
+    copyCsv: configControls.copyCsv.checked,
+    copyMd: configControls.copyMd.checked,
+    filterPlaceholder: configControls.filterPlaceholder.value,
+    lang: languageSelect.value,
+    pagination: configControls.pagination.checked,
+    pageSize,
+    pageSizeOptions: normalizedPageSizes,
+    paginationPosition: configControls.paginationPosition.value,
+    paginationWindow: windowSize,
+    paginationInfo: configControls.paginationInfo.checked,
+    paginationFirstLast: configControls.paginationFirstLast.checked,
+    paginationPageSizeSelect: configControls.paginationPageSizeSelect.checked
+  });
+
+  const attrs = [
+    configControls.sortable.checked ? "sortable" : "",
+    configControls.filter.checked ? "filter" : "",
+    configControls.stickyHeader.checked ? "sticky-header" : "",
+    configControls.stickyFooter.checked ? "sticky-footer" : "",
+    `sum="${configControls.sum.value}"`,
+    `sum-scope="${configControls.sumScope.value}"`,
+    configControls.hoverRow.checked ? "hover-row" : "",
+    configControls.hoverCol.checked ? "hover-col" : "",
+    configControls.copyCsv.checked ? "copy-csv" : "",
+    configControls.copyMd.checked ? "copy-md" : "",
+    configControls.pagination.checked ? "pagination" : "",
+    configControls.pagination.checked ? `page-size="${pageSize}"` : "",
+    configControls.pagination.checked ? `page-size-options="${normalizedPageSizes}"` : "",
+    configControls.pagination.checked ? `pagination-position="${configControls.paginationPosition.value}"` : "",
+    configControls.pagination.checked ? `pagination-window="${windowSize}"` : "",
+    configControls.pagination.checked ? `pagination-info="${configControls.paginationInfo.checked}"` : "",
+    configControls.pagination.checked ? `pagination-first-last="${configControls.paginationFirstLast.checked}"` : "",
+    configControls.pagination.checked ? `pagination-page-size-select="${configControls.paginationPageSizeSelect.checked}"` : ""
+  ].filter(Boolean);
+
+  configState.textContent = `<netsi-table ${attrs.join(" ")}>`;
+}
+
+Object.values(configControls).forEach(control => {
+  if (!control) return;
+
+  const eventName =
+    control.type === "text" || control.type === "number"
+      ? "input"
+      : "change";
+
+  control.addEventListener(eventName, applyPlaygroundConfig);
+});
+
+document.getElementById("cfg-reset").addEventListener("click", () => {
+  configControls.sortable.checked = true;
+  configControls.filter.checked = true;
+  configControls.stickyHeader.checked = true;
+  configControls.stickyFooter.checked = true;
+  configControls.sum.value = "auto";
+  configControls.sumScope.value = "page";
+  configControls.hoverRow.checked = true;
+  configControls.hoverCol.checked = true;
+  configControls.copyCsv.checked = true;
+  configControls.copyMd.checked = true;
+  configControls.filterPlaceholder.value =
+    NetsiTable.messages[languageSelect.value]?.filter ||
+    NetsiTable.messages.en.filter;
+
+  configControls.pagination.checked = true;
+  configControls.pageSize.value = "5";
+  configControls.pageSizeOptions.value = "3,5,10,25";
+  configControls.paginationPosition.value = "bottom";
+  configControls.paginationWindow.value = "5";
+  configControls.paginationInfo.checked = true;
+  configControls.paginationFirstLast.checked = true;
+  configControls.paginationPageSizeSelect.checked = true;
+
+  applyPlaygroundConfig();
+  configDemoTable.resetSort();
+  configDemoTable.clearFilter();
+});
+
+document.getElementById("cfg-clear-filter").addEventListener("click", () => {
+  configDemoTable.clearFilter();
+});
+
+setLanguage("en");
+</script>
+</body>
+</html>

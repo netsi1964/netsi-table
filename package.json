@@ -1,0 +1,53 @@
+{
+  "name": "@netsi/table",
+  "version": "0.1.0",
+  "description": "Dependency-free Web Component that adds sorting, fuzzy filtering, pagination, sums, hover and CSV/Markdown copy to semantic HTML tables.",
+  "type": "module",
+  "main": "./src/netsi-table.js",
+  "module": "./src/netsi-table.js",
+  "types": "./src/netsi-table.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/netsi-table.d.ts",
+      "import": "./src/netsi-table.js",
+      "default": "./src/netsi-table.js"
+    }
+  },
+  "files": [
+    "src",
+    "custom-elements.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "customElements": "./custom-elements.json",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/netsi-table.js && npm test",
+    "pack:dry": "npm pack --dry-run",
+    "jsr:dry": "npx jsr publish --dry-run"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "table",
+    "datatable",
+    "sorting",
+    "filtering",
+    "pagination",
+    "csv",
+    "markdown"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netsi1964/netsi-table.git"
+  },
+  "bugs": {
+    "url": "https://github.com/netsi1964/netsi-table/issues"
+  },
+  "homepage": "https://github.com/netsi1964/netsi-table#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": true
+}
