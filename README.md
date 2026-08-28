@@ -217,7 +217,10 @@ English is the default.
 
 ## Demo / playground
 
-Serve the repository root over HTTP and open `/demo/`:
+- **Live demo:** <https://netsi1964.github.io/netsi-table/demo/>
+- **CodePen:** <https://codepen.io/netsi1964/pen/01a0430c-adb0-751c-aa01-26fd9bc7cfef>
+
+To run the demo locally, serve the repository root over HTTP and open `/demo/`:
 
 ```bash
 python3 -m http.server 8000
@@ -240,39 +243,30 @@ There are no runtime dependencies.
 
 ## Publishing
 
-This repository contains `.github/workflows/publish.yml`, which is triggered by version tags such as `v0.1.0`.
+Releases are automated by `.github/workflows/publish.yml`. It runs on version tags such as
+`v0.1.0` and can also be started manually from the Actions tab.
 
-Before the first automated release:
+Each registry job first checks whether the current version already exists and skips publishing
+if it does, so re-running a tag is safe.
 
-1. Create/own the `@netsi` scope on npm and JSR, or change the package name in `package.json` and `jsr.json` to scopes you own.
-2. Publish the first npm version manually if needed, then configure npm **Trusted Publishing** for the GitHub repository and `publish.yml` workflow.
-3. Create the package on JSR and link it to the GitHub repository. JSR can then publish from GitHub Actions using OIDC without a secret.
-4. Keep the version in `package.json` and `jsr.json` identical.
-5. Commit the release, create a matching tag such as `v0.1.0`, and push the tag.
+To cut a release:
 
-### First manual npm publish
-
-```bash
-npm login
-npm publish --access public
-```
-
-### First manual JSR publish
-
-```bash
-npx jsr publish
-```
-
-### Later releases
-
-Update both versions, for example to `0.1.1`, commit, then:
+1. Bump the version in **both** `package.json` and `jsr.json`. The workflow fails if they disagree.
+2. Commit, then tag and push:
 
 ```bash
 git tag v0.1.1
 git push origin main --tags
 ```
 
-The GitHub Actions publish workflow handles npm and JSR.
+### One-time registry setup
+
+- **npm** — configure Trusted Publishing on the package Access settings for repository
+  `netsi1964/netsi-table` and workflow `publish.yml`.
+- **JSR** — create the package in the `@netsi` scope and link it to the GitHub repository.
+  That enables OIDC publishing from Actions without any secret.
+
+Manual publishing still works if you need it: `npm publish --access public` and `npx jsr publish`.
 
 ## Package metadata
 
