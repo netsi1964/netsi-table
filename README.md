@@ -15,6 +15,21 @@ It adds:
 
 The original table stays in light DOM and remains ordinary semantic HTML.
 
+## Demo / playground
+
+- **Live demo:** <https://netsi1964.github.io/netsi-table/demo/>
+- **CodePen:** <https://codepen.io/netsi1964/pen/01a0430c-adb0-751c-aa01-26fd9bc7cfef>
+
+To run the demo locally, serve the repository root over HTTP and open `/demo/`:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/demo/`.
+
+The Config tab is a live playground for all major options, including pagination.
+
 ## Install
 
 ### npm
@@ -214,21 +229,6 @@ for sums across all rows matching the current filter, including rows on other pa
 ```
 
 English is the default.
-
-## Demo / playground
-
-- **Live demo:** <https://netsi1964.github.io/netsi-table/demo/>
-- **CodePen:** <https://codepen.io/netsi1964/pen/01a0430c-adb0-751c-aa01-26fd9bc7cfef>
-
-To run the demo locally, serve the repository root over HTTP and open `/demo/`:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000/demo/`.
-
-The Config tab is a live playground for all major options, including pagination.
 
 ## Development
 
