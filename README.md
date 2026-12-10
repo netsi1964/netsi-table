@@ -121,6 +121,33 @@ import "@netsi/table";
 <th data-type="number">Price</th>
 <th data-sum="false">Postal code</th>
 <th data-sum="true">Total</th>
+<th data-wrap="true">Description</th>
+```
+
+Cells do not wrap by default (`white-space: nowrap`). `data-wrap="true"` lets
+long text wrap in that column only; set `--netsi-table-white-space: normal` to
+let every column wrap.
+
+## Theming and dark mode
+
+The built-in styles use system colours, so the table follows the page's
+`color-scheme`: white on a light page, dark when the page declares
+`color-scheme: dark` (or `light dark` and the visitor uses dark mode). Override
+any of these custom properties on `netsi-table` to match your own palette:
+
+```css
+netsi-table {
+  --netsi-table-bg: Canvas;               /* table, sticky header and footer */
+  --netsi-table-control-bg: Field;        /* filter field and buttons */
+  --netsi-table-control-color: FieldText;
+  --netsi-table-muted: color-mix(in srgb, currentColor 68%, transparent);
+  --netsi-table-border: color-mix(in srgb, currentColor 18%, transparent);
+  --netsi-table-hover: color-mix(in srgb, currentColor 6%, transparent);
+  --netsi-table-col-hover: rgba(38,99,235,.09);
+  --netsi-table-header-bg: var(--netsi-table-bg);
+  --netsi-table-footer-bg: var(--netsi-table-bg);
+  --netsi-table-white-space: nowrap;
+}
 ```
 
 ## JavaScript API

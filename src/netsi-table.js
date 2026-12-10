@@ -408,17 +408,24 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
       netsi-table {
         display: block;
         max-width: 100%;
-        --netsi-table-border: #d9e0e7;
-        --netsi-table-hover: rgba(0,0,0,.05);
-        --netsi-table-col-hover: rgba(38,99,235,.07);
-        --netsi-table-header-bg: #fff;
-        --netsi-table-footer-bg: #fff;
+        /* System colours follow the page's color-scheme: white in light mode,
+           dark when the page declares \`color-scheme: dark\` (or light dark). */
+        --netsi-table-bg: Canvas;
+        --netsi-table-control-bg: Field;
+        --netsi-table-control-color: FieldText;
+        --netsi-table-muted: color-mix(in srgb, currentColor 68%, transparent);
+        --netsi-table-border: color-mix(in srgb, currentColor 18%, transparent);
+        --netsi-table-hover: color-mix(in srgb, currentColor 6%, transparent);
+        --netsi-table-col-hover: rgba(38,99,235,.09);
+        --netsi-table-header-bg: var(--netsi-table-bg);
+        --netsi-table-footer-bg: var(--netsi-table-bg);
+        --netsi-table-white-space: nowrap;
       }
 
       netsi-table table {
         width: 100%;
         border-collapse: collapse;
-        background: white;
+        background: var(--netsi-table-bg);
       }
 
       netsi-table th,
@@ -426,7 +433,12 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
         padding: 10px 12px;
         border-bottom: 1px solid var(--netsi-table-border);
         text-align: left;
-        white-space: nowrap;
+        white-space: var(--netsi-table-white-space);
+      }
+
+      netsi-table th[data-wrap="true"],
+      netsi-table [data-netsi-wrap] {
+        white-space: normal;
       }
 
       netsi-table .netsi-table-toolbar,
@@ -446,8 +458,8 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
         padding: .55rem .75rem;
         border: 1px solid var(--netsi-table-border);
         border-radius: .45rem;
-        background: white;
-        color: inherit;
+        background: var(--netsi-table-control-bg);
+        color: var(--netsi-table-control-color);
       }
 
       netsi-table .netsi-table-action,
@@ -455,10 +467,10 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
       netsi-table .netsi-page-size {
         min-height: 34px;
         border: 1px solid var(--netsi-table-border);
-        background: #fff;
+        background: var(--netsi-table-control-bg);
         border-radius: .45rem;
         padding: .42rem .66rem;
-        color: inherit;
+        color: var(--netsi-table-control-color);
       }
 
       netsi-table .netsi-table-action,
@@ -500,7 +512,7 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
       netsi-table .netsi-page-label,
       netsi-table .netsi-page-size-label {
         font-size: .86rem;
-        color: #56616d;
+        color: var(--netsi-table-muted);
       }
 
       netsi-table[sortable] thead th:not([data-sortable="false"]) {
@@ -675,7 +687,24 @@ export class NetsiTable extends (globalThis.HTMLElement ?? class {}) {
       }
     });
 
+    this._applyColumnWrap();
     this._updateSortIndicators();
+  }
+
+  /**
+   * Marks body cells in columns whose header has `data-wrap="true"`, so long
+   * text wraps there while other columns keep the default `nowrap`.
+   */
+  _applyColumnWrap() {
+    const wrap = this._getHeaders().map(header => header.dataset.wrap === "true");
+    const rows = [...(this._table.tBodies || [])].flatMap(tbody => [...tbody.rows]);
+    if (this._table.tFoot) rows.push(...this._table.tFoot.rows);
+
+    rows.forEach(row => {
+      [...row.cells].forEach((cell, column) => {
+        cell.toggleAttribute("data-netsi-wrap", !!wrap[column]);
+      });
+    });
   }
 
   _ensureSortIcon(header) {
