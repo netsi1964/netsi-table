@@ -1,6 +1,6 @@
 {
   "name": "@netsi/table",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Dependency-free Web Component that adds sorting, fuzzy filtering, pagination, sums, hover and CSV/Markdown copy to semantic HTML tables.",
   "type": "module",
   "main": "./src/netsi-table.js",

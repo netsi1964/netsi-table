@@ -278,11 +278,11 @@ if it does, so re-running a tag is safe.
 
 To cut a release:
 
-1. Bump the version in **both** `package.json` and `jsr.json`. The workflow fails if they disagree.
+1. Bump the version with `npm version <x.y.z> --no-git-tag-version` (this keeps `package-lock.json` in step; CI fails on a stale lockfile) and set the same version in `jsr.json`. The workflow fails if they disagree.
 2. Commit, then tag and push:
 
 ```bash
-git tag v0.1.1
+git tag v0.2.0
 git push origin main --tags
 ```
 
